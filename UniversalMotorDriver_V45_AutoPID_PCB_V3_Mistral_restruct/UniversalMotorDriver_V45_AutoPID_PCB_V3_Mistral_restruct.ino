@@ -795,5 +795,5 @@ void loop() {
 
   updateRunPlot();          // Run / Plot section
   updateIdlePlot();         // Idle / Plot section
-  sampleAndFix();           // Sample potensiometers (rest of window)
+  sampleAndFix();           // Sample potentiometers (rest of window)
 }
