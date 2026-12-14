@@ -1,0 +1,7 @@
+50Hz = 1/50 = 0.02s = 20ms
+
+16MHz = 1 cl. cycle = 0.0625us 
+
+Half cycle of 50Hz = (20ms/0.0625us)/2 = 160.000 cl. cycles (160000x0.0625us = 10ms)
+
+160000/256 (256 timer0 = 0x04) 625 'counts'
