@@ -1,6 +1,10 @@
 # TRIAC PID Motor Controller
-Code and hardware design for a universal motor, aka a washing machine motor.
+Code and hardware design for a universal motor, aka a (brushed) washing machine motor.
 **note Neither the code nor hardware design was AI assisted. For this repository, I have used Mistral (mistral.ai) to restructure the code and make it much more presentable and Claude to generate an overview.*
+
+The working principle of the motor type, triac operation etc. can be found elsewhere online. I have uploaded some of the documents I used while experimenting, in *Datasheets and research* and the original code I based the first design on, is archived in the same folder.
+
+I am not an electrical engineer so with that in mind, use common sense too if you decide to try this design.
 
 
 # Claude-generated overview:
@@ -17,7 +21,7 @@ Closed-loop speed controller for a brushed universal (AC/DC) motor with a tacho,
 - **Stall guard.** If the feedback stays far below the setpoint for three consecutive passes, the controller shuts down in a fixed order (disarm gate, gate low, 20 ms wait, open relay) and latches until the setpoint pot is turned back to rest.
 - **Power-on latch.** After power-up the motor stays off until the setpoint pot has been at rest once.
 - **Power relay.** The relay opens when the setpoint drops to rest (5 or below) and closes again above 7, so noise around the threshold cannot chatter it.
-- **High/low speed range.** A switch input selects between two setpoint ranges, with an indicator output for low speed.
+- **High/low speed range.** A switch input selects between two setpoint ranges, with an indicator output for high speed.
 - **Self-test.** Hold the test button while powering up to ramp the setpoint automatically between 20 and 60.
 - **Serial Plotter output** at 57600 baud.
 
@@ -87,7 +91,7 @@ Open the Serial Plotter at **57600 baud**. Each line has six values:
 5. output power, at half scale (higher means more power)
 6. rpm divided by 100
 
-While the motor is idle or stalled the line is printed once per second; while running it is printed every 50 ms.
+While the motor is idle or stalled the line is printed once per second; while running it is printed every 500 ms.
 
 ## Operation
 
@@ -109,16 +113,3 @@ For the full control flow (one pass of `loop()`, power states, soft start, stall
 
 GNU General Public License v3.0. See [`LICENSE`](LICENSE).
 
-## Repository layout
-
-| Folder | Contents |
-|---|---|
-| `triac_pid_controller/` | Arduino sketch |
-| `Documentation/` | Flowcharts, notes, write-ups |
-| `Research/` | Background material and references |
-| `Photos/` | Build and test photos |
-| `Simulation/` | Circuit and control simulations |
-| `Thermo_Cam/` | Thermal camera images |
-| `KiCAD_files/` | Schematics and PCB |
-
-The empty `.gitkeep` files only keep the folders in git. Delete one once its folder has real files.
