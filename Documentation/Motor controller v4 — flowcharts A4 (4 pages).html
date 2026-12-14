@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Motor controller v4 — flowcharts A4 (4 pages)</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  .page { width: 210mm; height: 297mm; page-break-after: always; box-sizing: border-box; }
+  .page:last-child { page-break-after: auto; }
+  .page svg { width: 100%; height: 100%; display: block; }
+  .hint { font-family: Arial, sans-serif; font-size: 13px; background: #fff8d6; border: 1px solid #c9b458;
+          padding: 8px 12px; margin: 10px; border-radius: 4px; }
+  @media print { .hint { display: none; } .page { margin: 0; box-shadow: none; } }
+  @media screen { body { background: #9aa0a6; } .page { margin: 12px auto; box-shadow: 0 2px 10px rgba(0,0,0,.5); background: #fff; } }
+</style>
+</head>
+<body>
+<div class="hint"><b>Print to PDF:</b> Ctrl+P (Cmd+P) &rarr; Destination &ldquo;Save as PDF&rdquo; &rarr; Paper: A4 &rarr; Margins: None &rarr; enable &ldquo;Background graphics&rdquo; &rarr; Save. This yellow bar is not printed. 4 pages, one flowchart sheet each.</div>
+<div class="page">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <style>
+    .f{fill:#fff;stroke:#000;stroke-width:1.5}
+    .t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+    .e{stroke:#000;stroke-width:1.5;fill:none}
+    .lab{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:11px;font-style:italic}
+    .dash{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:5,4}
+  </style>
+  <rect x="0" y="0" width="794" height="1123" fill="#fff"/>
+
+  <text class="t" text-anchor="middle" x="397" y="30" font-size="16" font-weight="bold">Motor controller v4 &#8212; Setup flow (Sheet 1/4)</text>
+
+  <rect class="f" x="290" y="55" width="200" height="32" rx="16"/>
+  <text class="t" text-anchor="middle" x="390" y="75" font-size="13">Power on</text>
+  <line class="e" x1="390" y1="87" x2="390" y2="108" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="110" width="320" height="40"/>
+  <text class="t" text-anchor="middle" x="390" y="128" font-size="12">Serial.begin(57600)  [v4-19: monitor = 57600]</text>
+  <text class="t" text-anchor="middle" x="390" y="144" font-size="11">[BUILD] marker only when DEBUG_TRACE 1  &#183;  myPID.setTimeStep(60 ms)</text>
+  <line class="e" x1="390" y1="150" x2="390" y2="168" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="170" width="320" height="44"/>
+  <text class="t" text-anchor="middle" x="390" y="188" font-size="11">Pin setup: inputs + pull-ups (DETECT, TACHO, TESTPIN pull-up),</text>
+  <text class="t" text-anchor="middle" x="390" y="204" font-size="11">outputs (GATE, POWERRELAY, LEDs), gain pots &#183; LOWSPDPIN stays INPUT [v4-10]</text>
+  <line class="e" x1="390" y1="214" x2="390" y2="228" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="230" width="320" height="44"/>
+  <text class="t" text-anchor="middle" x="390" y="248" font-size="11">analogReference(EXTERNAL) &#8212; 10k to AREF</text>
+  <text class="t" text-anchor="middle" x="390" y="264" font-size="11">Timer1: OCR1A = minPower (550) [v4-17], TIMSK1 = 0x03, TCCR1A/B = 0x00</text>
+  <line class="e" x1="390" y1="274" x2="390" y2="288" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="290" width="320" height="44"/>
+  <text class="t" text-anchor="middle" x="390" y="308" font-size="11">ZC interrupt NOT attached at boot [v4-14] &#8212;</text>
+  <text class="t" text-anchor="middle" x="390" y="324" font-size="11">only tacho on TACHO (pin 3, RISING) is attached</text>
+  <line class="e" x1="390" y1="334" x2="390" y2="348" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="390,350 520,385 390,420 260,385"/>
+  <text class="t" text-anchor="middle" x="390" y="390" font-size="12">TESTPIN == LOW? (pull-up)</text>
+  <line class="e" x1="520" y1="385" x2="558" y2="385" marker-end="url(#arrow)"/>
+  <text class="lab" x="532" y="378">yes</text>
+  <rect class="f" x="560" y="360" width="214" height="70"/>
+  <text class="t" text-anchor="middle" x="667" y="380" font-size="11">testRunEnabled = 1</text>
+  <text class="t" text-anchor="middle" x="667" y="396" font-size="11">NO relay write [v4-15] &#8212; the test</text>
+  <text class="t" text-anchor="middle" x="667" y="412" font-size="10">raises setpoint, resumeFromIdle() powers</text>
+  <polyline class="e" points="667,430 667,530 552,530" marker-end="url(#arrow)"/>
+  <line class="e" x1="390" y1="420" x2="390" y2="438" marker-end="url(#arrow)"/>
+  <text class="lab" x="400" y="433">no</text>
+
+  <rect class="f" x="230" y="440" width="320" height="40"/>
+  <text class="t" text-anchor="middle" x="390" y="458" font-size="12">startupBlink() (only in normal mode)</text>
+  <text class="t" text-anchor="middle" x="390" y="474" font-size="11">LED sweep + two all-LED blinks, 150 ms steps</text>
+  <line class="e" x1="390" y1="480" x2="390" y2="518" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="520" width="320" height="36"/>
+  <text class="t" text-anchor="middle" x="390" y="536" font-size="12">counter = 0 (atomic, uint16_t [v4-7])</text>
+  <text class="t" text-anchor="middle" x="390" y="552" font-size="12">output = minPower [v4-17: never out of range]</text>
+  <line class="e" x1="390" y1="556" x2="390" y2="574" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="230" y="576" width="320" height="52"/>
+  <text class="t" text-anchor="middle" x="390" y="594" font-size="11">Boot state [v4-3]: idleMode = 1 &#183; softFlag = 1 &#183; soft = minPower</text>
+  <text class="t" text-anchor="middle" x="390" y="610" font-size="11">pidRaw = maxPower (inverts to weakest) &#183; triacArmed = 0</text>
+  <text class="t" text-anchor="middle" x="390" y="624" font-size="11">startBlocked = (normal mode) &#8212; pot-to-rest acknowledge required</text>
+  <line class="e" x1="390" y1="628" x2="390" y2="646" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="290" y="648" width="200" height="32" rx="16"/>
+  <text class="t" text-anchor="middle" x="390" y="668" font-size="13">enter loop() &#8594; Sheet 2</text>
+
+  <text class="t" text-anchor="middle" x="397" y="710" font-size="14" font-weight="bold">Interrupt service routines (run asynchronously, any time)</text>
+
+  <rect class="f" x="60" y="730" width="674" height="56"/>
+  <text class="t" text-anchor="middle" x="397" y="752" font-size="12" font-weight="bold">zeroCrossingInterrupt() &#8212; DETECT rising edge, once per FULL AC cycle</text>
+  <text class="t" text-anchor="middle" x="397" y="770" font-size="12">TCCR1B = 0x04 (start timer, divide by 256) &#183; TCNT1 = 0 (count from zero)</text>
+
+  <rect class="f" x="60" y="798" width="674" height="70"/>
+  <text class="t" text-anchor="middle" x="397" y="818" font-size="12" font-weight="bold">ISR(TIMER1_COMPA_vect) &#8212; comparator match</text>
+  <text class="t" text-anchor="middle" x="397" y="836" font-size="12">triacArmed == 0 ? TCCR1B = 0x00, return (gate stays silent)</text>
+  <text class="t" text-anchor="middle" x="397" y="854" font-size="12">: GATE HIGH &#183; TCNT1 = 65536 &#8722; PULSE (trigger pulse width)</text>
+
+  <rect class="f" x="60" y="880" width="674" height="56"/>
+  <text class="t" text-anchor="middle" x="397" y="902" font-size="12" font-weight="bold">ISR(TIMER1_OVF_vect) &#8212; timer overflow</text>
+  <text class="t" text-anchor="middle" x="397" y="920" font-size="12">GATE LOW &#183; TCCR1B = 0x00 (disable timer, stop unintended triggers)</text>
+
+  <rect class="f" x="60" y="948" width="674" height="90"/>
+  <text class="t" text-anchor="middle" x="397" y="972" font-size="12" font-weight="bold">tachoInterrupt() &#8212; tacho count with noise filter</text>
+  <text class="t" text-anchor="middle" x="397" y="990" font-size="12">only counts if &#181;s since last pulse &gt; 200 (filters noise peaks) &#183; counter++ [v4-7]</text>
+  <text class="t" text-anchor="middle" x="397" y="1008" font-size="11">unsigned long subtraction survives micros() rollover &#8212; important, or the</text>
+  <text class="t" text-anchor="middle" x="397" y="1024" font-size="11">motor takes off after 72 min of runtime</text>
+</svg>
+</div>
+<div class="page">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <style>
+    .f{fill:#fff;stroke:#000;stroke-width:1.5}
+    .t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+    .e{stroke:#000;stroke-width:1.5;fill:none}
+    .lab{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:11px;font-style:italic}
+  </style>
+  <rect x="0" y="0" width="794" height="1123" fill="#fff"/>
+
+  <text class="t" text-anchor="middle" x="397" y="30" font-size="16" font-weight="bold">loop() &#8212; guards &amp; state transitions, v4 order (Sheet 2/4)</text>
+
+  <rect class="f" x="250" y="48" width="220" height="30" rx="15"/>
+  <text class="t" text-anchor="middle" x="360" y="67" font-size="12">loop() pass starts &#183; currentMillis = millis()</text>
+  <line class="e" x1="360" y1="78" x2="360" y2="92" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="150" y="94" width="420" height="52"/>
+  <text class="t" text-anchor="middle" x="360" y="112" font-size="12" font-weight="bold">stallGuard() &#8212; acknowledge step first:</text>
+  <text class="t" text-anchor="middle" x="360" y="128" font-size="11">stalled AND setpoint &#8804; relayOff &#8594; stalled = 0 (pot turned to rest)</text>
+  <text class="t" text-anchor="middle" x="360" y="142" font-size="10">latch cleared, restart allowed again &#8212; then prevFeedback / prevSetpoint updated</text>
+  <line class="e" x1="360" y1="146" x2="360" y2="156" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="360,158 530,204 360,250 190,204"/>
+  <text class="t" text-anchor="middle" x="360" y="196" font-size="10">STALL? fb &lt; sp&#215;0.25 for 3 passes (~180 ms),</text>
+  <text class="t" text-anchor="middle" x="360" y="208" font-size="10">setpoint stable, soft-start done (softFlag 0),</text>
+  <text class="t" text-anchor="middle" x="360" y="220" font-size="10">fb NOT rising, &#8805; 50 ms re-arm, motor running</text>
+  <text class="t" text-anchor="middle" x="360" y="234" font-size="10">(catches dead-motor regulation, no decel false-trips)</text>
+  <line class="e" x1="530" y1="204" x2="560" y2="204" marker-end="url(#arrow)"/>
+  <text class="lab" x="538" y="197">yes</text>
+  <rect class="f" x="562" y="150" width="216" height="120"/>
+  <text class="t" text-anchor="middle" x="670" y="168" font-size="12" font-weight="bold">EMERGENCY SHUTDOWN</text>
+  <text class="t" text-anchor="middle" x="670" y="184" font-size="10">triacArmed = 0 FIRST [v4-11]</text>
+  <text class="t" text-anchor="middle" x="670" y="198" font-size="10">detach ZC &#183; setFiring(minPower)</text>
+  <text class="t" text-anchor="middle" x="670" y="212" font-size="10">output = minPower &#183; pidRaw = maxPower</text>
+  <text class="t" text-anchor="middle" x="670" y="226" font-size="10">PID reset &#183; GATE LOW &#183; delay 20 ms [v4-13]</text>
+  <text class="t" text-anchor="middle" x="670" y="240" font-size="10">relay LOW &#183; soft = minPower &#183; softFlag = 1</text>
+  <text class="t" text-anchor="middle" x="670" y="254" font-size="10">idleMode = 1 &#183; stalled = 1 (latched)</text>
+  <text class="t" text-anchor="middle" x="670" y="266" font-size="9">gate disarmed before detach; relay opens 20 ms after gate low</text>
+  <line class="e" x1="360" y1="250" x2="360" y2="264" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="262">no</text>
+
+  <rect class="f" x="150" y="266" width="420" height="46"/>
+  <text class="t" text-anchor="middle" x="360" y="284" font-size="11" font-weight="bold">Test-mode stall escape [v4-2]: stalled AND testRunEnabled &#8594; abort test</text>
+  <text class="t" text-anchor="middle" x="360" y="300" font-size="10">testRunEnabled = 0 &#183; decrease = 0 &#183; interval2 = 3000 (pot mode handles acknowledge)</text>
+  <line class="e" x1="360" y1="312" x2="360" y2="324" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="360,326 500,356 360,386 220,356"/>
+  <text class="t" text-anchor="middle" x="360" y="352" font-size="11">startBlocked? (power-on latch)</text>
+  <text class="t" text-anchor="middle" x="360" y="366" font-size="9">cleared once pot is READ and at rest &#183; test mode exempt</text>
+  <line class="e" x1="500" y1="356" x2="528" y2="356" marker-end="url(#arrow)"/>
+  <text class="lab" x="505" y="349">yes</text>
+  <rect class="f" x="530" y="316" width="244" height="80"/>
+  <text class="t" text-anchor="middle" x="652" y="336" font-size="12" font-weight="bold">POWER-ON LOCK</text>
+  <text class="t" text-anchor="middle" x="652" y="354" font-size="11">rpm &#183; updateIdlePlot &#183; sampleAndFix</text>
+  <text class="t" text-anchor="middle" x="652" y="372" font-size="11">&#8594; RETURN (pass ends here)</text>
+  <text class="t" text-anchor="middle" x="652" y="390" font-size="10">(sampleAndFix keeps setpoint live)</text>
+  <line class="e" x1="360" y1="386" x2="360" y2="400" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="398">no</text>
+
+  <polygon class="f" points="360,402 500,442 360,482 220,442"/>
+  <text class="t" text-anchor="middle" x="360" y="438" font-size="11">setpoint &#8804; relayOff</text>
+  <text class="t" text-anchor="middle" x="360" y="452" font-size="11">AND running?</text>
+  <line class="e" x1="500" y1="442" x2="528" y2="442" marker-end="url(#arrow)"/>
+  <text class="lab" x="505" y="435">yes</text>
+  <rect class="f" x="530" y="404" width="244" height="106"/>
+  <text class="t" text-anchor="middle" x="652" y="424" font-size="12" font-weight="bold">enterIdle()</text>
+  <text class="t" text-anchor="middle" x="652" y="440" font-size="10">triacArmed = 0 FIRST [v4-11] &#183; detach ZC</text>
+  <text class="t" text-anchor="middle" x="652" y="454" font-size="10">setFiring(minPower) &#183; output = minPower</text>
+  <text class="t" text-anchor="middle" x="652" y="468" font-size="10">pidRaw = maxPower &#183; PID reset &#183; GATE LOW</text>
+  <text class="t" text-anchor="middle" x="652" y="482" font-size="10">delay 20 ms [v4-13] &#183; relay LOW</text>
+  <text class="t" text-anchor="middle" x="652" y="496" font-size="10">soft = minPower &#183; softFlag = 1 &#183; idleMode = 1</text>
+  <text class="t" text-anchor="middle" x="652" y="510" font-size="10">delay 500 ms</text>
+  <line class="e" x1="360" y1="482" x2="360" y2="496" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="494">no</text>
+
+  <polygon class="f" points="360,498 510,538 360,578 210,538"/>
+  <text class="t" text-anchor="middle" x="360" y="532" font-size="10">setpoint &gt; relayOff + 2 [v4-8]</text>
+  <text class="t" text-anchor="middle" x="360" y="544" font-size="10">AND idle AND NOT stalled?</text>
+  <text class="t" text-anchor="middle" x="360" y="558" font-size="9">(hysteresis stops relay chatter at rest)</text>
+  <line class="e" x1="510" y1="538" x2="538" y2="538" marker-end="url(#arrow)"/>
+  <text class="lab" x="515" y="531">yes</text>
+  <rect class="f" x="540" y="516" width="234" height="96"/>
+  <text class="t" text-anchor="middle" x="657" y="536" font-size="12" font-weight="bold">resumeFromIdle()</text>
+  <text class="t" text-anchor="middle" x="657" y="552" font-size="10">relay HIGH &#183; delay 150 ms</text>
+  <text class="t" text-anchor="middle" x="657" y="566" font-size="10">setFiring(minPower) &#8594; attach ZC IRQ</text>
+  <text class="t" text-anchor="middle" x="657" y="580" font-size="10">idleMode = 0 ([RESUME] trace when DEBUG_TRACE)</text>
+  <text class="t" text-anchor="middle" x="657" y="596" font-size="9">gate armed only on first running pass &#8594; silent at the click</text>
+  <line class="e" x1="360" y1="578" x2="360" y2="592" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="590">no</text>
+
+  <polygon class="f" points="360,594 480,624 360,654 240,624"/>
+  <text class="t" text-anchor="middle" x="360" y="628" font-size="12">stalled == 1?</text>
+  <line class="e" x1="480" y1="624" x2="528" y2="624" marker-end="url(#arrow)"/>
+  <text class="lab" x="495" y="617">yes</text>
+  <rect class="f" x="530" y="620" width="244" height="60"/>
+  <text class="t" text-anchor="middle" x="652" y="640" font-size="11" font-weight="bold">EMERGENCY LOCK</text>
+  <text class="t" text-anchor="middle" x="652" y="656" font-size="10">rpm &#183; updateIdlePlot &#183; sampleAndFix &#8594; RETURN</text>
+  <text class="t" text-anchor="middle" x="652" y="672" font-size="10">locked out until acknowledged + raised again</text>
+  <line class="e" x1="360" y1="654" x2="360" y2="668" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="666">no</text>
+
+  <polygon class="f" points="360,670 480,700 360,730 240,700"/>
+  <text class="t" text-anchor="middle" x="360" y="704" font-size="12">idleMode == 0?</text>
+  <line class="e" x1="360" y1="730" x2="360" y2="748" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="744">no (idle)</text>
+  <rect class="f" x="190" y="750" width="340" height="40"/>
+  <text class="t" text-anchor="middle" x="360" y="768" font-size="12" font-weight="bold">RUNNING &#8594; Sheet 3</text>
+  <text class="t" text-anchor="middle" x="360" y="784" font-size="10">gains &#8594; PID &#8594; soft-start &#8594; TRIAC</text>
+  <line class="e" x1="480" y1="700" x2="570" y2="700" marker-end="url(#arrow)"/>
+  <text class="lab" x="508" y="693">yes&#8594;skip running clause</text>
+  <polyline class="e" points="570,700 570,806 538,806" marker-end="url(#arrow)"/>
+  <rect class="f" x="330" y="790" width="208" height="34"/>
+  <text class="t" text-anchor="middle" x="434" y="812" font-size="11">skip &#8594; Sheet 4 (idle path)</text>
+
+  <text class="t" text-anchor="middle" x="397" y="880" font-size="12" font-style="italic">Both paths continue on Sheet 4: testSequenceStep() &#183; rpm() &#183; plots &#183; sampleAndFix()</text>
+
+  <rect class="f" x="60" y="900" width="674" height="150"/>
+  <text class="t" text-anchor="middle" x="397" y="924" font-size="12" font-weight="bold">v4 notes for this sheet</text>
+  <text class="t" text-anchor="middle" x="397" y="944" font-size="11">stallGuard() runs FIRST every pass (its trip path is the full shutdown above)</text>
+  <text class="t" text-anchor="middle" x="397" y="962" font-size="11">triacArmed = 0 always precedes detachInterrupt &#8212; the COMPA ISR can never fire at a stale OCR1A</text>
+  <text class="t" text-anchor="middle" x="397" y="980" font-size="11">gate goes LOW 20 ms before the relay opens: inductive TRIAC current dies out first [v4-13]</text>
+  <text class="t" text-anchor="middle" x="397" y="998" font-size="11">restart needs setpoint &gt; relayOff + resumeMargin (2): noise around relayOff can't chatter the relay [v4-8]</text>
+  <text class="t" text-anchor="middle" x="397" y="1016" font-size="11">ZC IRQ is attached ONLY here (v4-14) &#8212; boot, stall lock and idle all run with the timer silent</text>
+  <text class="t" text-anchor="middle" x="397" y="1038" font-size="10">stall threshold: sp&#215;0.25 in code AND comments (comment drift fixed 02-12)</text>
+</svg>
+</div>
+<div class="page">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <style>
+    .f{fill:#fff;stroke:#000;stroke-width:1.5}
+    .t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+    .e{stroke:#000;stroke-width:1.5;fill:none}
+    .lab{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:11px;font-style:italic}
+    .dash{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:5,4}
+  </style>
+  <rect x="0" y="0" width="794" height="1123" fill="#fff"/>
+
+  <text class="t" text-anchor="middle" x="397" y="30" font-size="16" font-weight="bold">Running branch &#8212; gains &#8594; PID &#8594; soft-start &#8594; TRIAC (Sheet 3/4, v4)</text>
+
+  <rect class="f" x="250" y="50" width="220" height="30" rx="15"/>
+  <text class="t" text-anchor="middle" x="360" y="69" font-size="12">entered with idleMode == 0</text>
+  <line class="e" x1="360" y1="80" x2="360" y2="96" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="190" y="98" width="340" height="40"/>
+  <text class="t" text-anchor="middle" x="360" y="116" font-size="12">computeIntegralLimits():</text>
+  <text class="t" text-anchor="middle" x="360" y="132" font-size="11">max = 0.4&#183;setpoint + 40 &#183; min = 0.2&#183;setpoint + 40</text>
+  <line class="e" x1="360" y1="138" x2="360" y2="152" marker-end="url(#arrow)"/>
+
+  <text class="t" text-anchor="middle" x="360" y="170" font-size="13" font-weight="bold">applyGainTuning()  [v4-4: BEFORE myPID.run()]</text>
+  <text class="t" text-anchor="middle" x="360" y="184" font-size="10">(works on the PREVIOUS pass's output/feedback &#8212; the gains run() then uses)</text>
+  <line class="e" x1="360" y1="190" x2="360" y2="200" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="360,202 480,230 360,258 240,230"/>
+  <text class="t" text-anchor="middle" x="360" y="234" font-size="11">integral &gt; maxIntegral?</text>
+  <line class="e" x1="480" y1="230" x2="538" y2="230" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="223">yes</text>
+  <rect class="f" x="540" y="208" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="226" font-size="12">setIntegral(maxIntegral)</text>
+  <text class="t" text-anchor="middle" x="657" y="242" font-size="10">(anti-windup clamp)</text>
+  <line class="e" x1="360" y1="258" x2="360" y2="272" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="270">no</text>
+
+  <polygon class="f" points="360,274 480,304 360,334 240,304"/>
+  <text class="t" text-anchor="middle" x="360" y="308" font-size="11">atSetPoint(&#177;5) AND running?</text>
+  <line class="e" x1="480" y1="304" x2="538" y2="304" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="297">yes</text>
+  <rect class="f" x="540" y="282" width="234" height="60"/>
+  <text class="t" text-anchor="middle" x="657" y="302" font-size="12" font-weight="bold">FINE gains</text>
+  <text class="t" text-anchor="middle" x="657" y="318" font-size="11">P&#215;0.5 &#183; I&#215;1.2 &#183; D&#215;4</text>
+  <text class="t" text-anchor="middle" x="657" y="334" font-size="10">(integral free to accumulate)</text>
+  <line class="e" x1="360" y1="334" x2="360" y2="348" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="346">no</text>
+
+  <rect class="f" x="190" y="350" width="340" height="36"/>
+  <text class="t" text-anchor="middle" x="360" y="366" font-size="11">setIntegral(maxIntegral) &#8212; pin the I-term while off-setpoint</text>
+  <text class="t" text-anchor="middle" x="360" y="380" font-size="10">(held at bias, no windup &#8212; original &#8216;brace-loss&#8217; behavior, now intentional)</text>
+  <line class="e" x1="360" y1="386" x2="360" y2="394" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="360,396 510,426 360,456 210,426"/>
+  <text class="t" text-anchor="middle" x="360" y="422" font-size="10">output &#8804; minPower AND fb &gt; sp + 5</text>
+  <text class="t" text-anchor="middle" x="360" y="434" font-size="10">AND running?  (always armed once coasting)</text>
+  <line class="e" x1="510" y1="426" x2="538" y2="426" marker-end="url(#arrow)"/>
+  <text class="lab" x="515" y="419">yes</text>
+  <rect class="f" x="540" y="396" width="234" height="60"/>
+  <text class="t" text-anchor="middle" x="657" y="414" font-size="11" font-weight="bold">UNDERSHOOT (coast catch)</text>
+  <text class="t" text-anchor="middle" x="657" y="430" font-size="11">P&#215;1 &#183; I&#215;2 &#183; D&#215;0.5</text>
+  <text class="t" text-anchor="middle" x="657" y="446" font-size="11">setIntegral(max) &#183; coast = 1</text>
+  <line class="e" x1="360" y1="456" x2="360" y2="462" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="460">no</text>
+
+  <polygon class="f" points="360,464 510,492 360,520 210,492"/>
+  <text class="t" text-anchor="middle" x="360" y="488" font-size="10">output == maxPower AND fb &lt; sp &#8722; 5</text>
+  <text class="t" text-anchor="middle" x="360" y="500" font-size="10">AND running?</text>
+  <line class="e" x1="510" y1="492" x2="538" y2="492" marker-end="url(#arrow)"/>
+  <text class="lab" x="515" y="485">yes</text>
+  <rect class="f" x="540" y="464" width="234" height="56"/>
+  <text class="t" text-anchor="middle" x="657" y="482" font-size="11" font-weight="bold">OVERSHOOT at acceleration</text>
+  <text class="t" text-anchor="middle" x="657" y="498" font-size="11">P&#215;1.3 &#183; I&#215;1 &#183; D&#215;2 &#183; setIntegral(max)</text>
+  <text class="t" text-anchor="middle" x="657" y="514" font-size="9">'output != maxPower' below is load-bearing: else-branch would clobber these gains</text>
+  <line class="e" x1="360" y1="520" x2="360" y2="526" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="524">no</text>
+
+  <polygon class="f" points="360,528 510,556 360,584 210,556"/>
+  <text class="t" text-anchor="middle" x="360" y="552" font-size="10">|err| &gt; 5 AND output &#8804; minPower</text>
+  <text class="t" text-anchor="middle" x="360" y="564" font-size="10">AND output &#8800; maxPower AND running?</text>
+  <line class="e" x1="510" y1="556" x2="538" y2="556" marker-end="url(#arrow)"/>
+  <text class="lab" x="515" y="549">yes</text>
+  <rect class="f" x="540" y="534" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="552" font-size="11" font-weight="bold">STANDARD gains</text>
+  <text class="t" text-anchor="middle" x="657" y="568" font-size="11">P&#215;1 &#183; I&#215;1.4 &#183; D&#215;1</text>
+  <line class="e" x1="360" y1="584" x2="360" y2="600" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="596">no</text>
+
+  <rect class="f" x="170" y="602" width="380" height="46"/>
+  <text class="t" text-anchor="middle" x="360" y="620" font-size="12" font-weight="bold">myPID.run() &#8594; pidRaw  [v4-5]</text>
+  <text class="t" text-anchor="middle" x="360" y="636" font-size="10">output = constrain(maxPower + minPower &#8722; pidRaw, maxPower, minPower)</text>
+  <text class="t" text-anchor="middle" x="360" y="650" font-size="10">(inversion into a separate variable &#8212; a skipped run() can never double-invert)</text>
+  <line class="e" x1="360" y1="648" x2="360" y2="662" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="360,664 510,694 360,724 210,694"/>
+  <text class="t" text-anchor="middle" x="360" y="690" font-size="11">softStartStep(): softFlag == 1 AND</text>
+  <text class="t" text-anchor="middle" x="360" y="704" font-size="11">output &#8804; soft?</text>
+  <line class="e" x1="510" y1="694" x2="538" y2="694" marker-end="url(#arrow)"/>
+  <text class="lab" x="515" y="687">yes</text>
+  <rect class="f" x="540" y="650" width="234" height="88"/>
+  <text class="t" text-anchor="middle" x="657" y="668" font-size="11">soft &#8804; maxPower?  [v4-18]</text>
+  <text class="t" text-anchor="middle" x="657" y="684" font-size="10">yes: softFlag = 0 (ramp reached full power,</text>
+  <text class="t" text-anchor="middle" x="657" y="698" font-size="10">PID takes over &#8212; v4-17 clamp would have</text>
+  <text class="t" text-anchor="middle" x="657" y="712" font-size="10">stuck softFlag at 1 and kept the stall guard</text>
+  <text class="t" text-anchor="middle" x="657" y="726" font-size="10">disarmed forever)</text>
+  <text class="t" text-anchor="middle" x="657" y="740" font-size="10">no: soft = constrain(soft&#8722;5, 120, 550) &#183; output = soft</text>
+  <polyline class="e" points="540,738 510,738 510,752" />
+  <line class="e" x1="360" y1="724" x2="360" y2="738" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="736">no</text>
+  <rect class="dash" x="16" y="666" width="150" height="70"/>
+  <text class="t" text-anchor="middle" x="91" y="686" font-size="10">Else if soft &lt; output</text>
+  <text class="t" text-anchor="middle" x="91" y="700" font-size="10">AND softFlag &#8800; 0:</text>
+  <text class="t" text-anchor="middle" x="91" y="714" font-size="10">softFlag = 0</text>
+  <text class="t" text-anchor="middle" x="91" y="728" font-size="10">(normal PID control)</text>
+
+  <polygon class="f" points="360,754 480,784 360,814 240,784"/>
+  <text class="t" text-anchor="middle" x="360" y="780" font-size="12">applyTriacOutput(): coast == 0?</text>
+  <line class="e" x1="480" y1="784" x2="538" y2="784" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="777">no</text>
+  <rect class="f" x="540" y="748" width="234" height="84"/>
+  <text class="t" text-anchor="middle" x="657" y="768" font-size="11" font-weight="bold">COAST (one pass, gate silent)</text>
+  <text class="t" text-anchor="middle" x="657" y="784" font-size="10">output = minPower [v4-17, never 0]</text>
+  <text class="t" text-anchor="middle" x="657" y="798" font-size="10">triacArmed = 0 (THE silence guarantee)</text>
+  <text class="t" text-anchor="middle" x="657" y="812" font-size="10">setFiring(minPower) [v4-17: not 1300 &#8212;</text>
+  <text class="t" text-anchor="middle" x="657" y="826" font-size="10">OCR1A never leaves the firing window]</text>
+  <text class="t" text-anchor="middle" x="657" y="840" font-size="10">coast = 0</text>
+  <polyline class="e" points="657,832 657,856 512,856" marker-end="url(#arrow)"/>
+  <line class="e" x1="360" y1="814" x2="360" y2="830" marker-end="url(#arrow)"/>
+  <text class="lab" x="370" y="828">yes</text>
+
+  <rect class="f" x="190" y="832" width="320" height="48"/>
+  <text class="t" text-anchor="middle" x="350" y="850" font-size="12" font-weight="bold">FIRE: setFiring(output) &#183; triacArmed = 1  [v4-20]</text>
+  <text class="t" text-anchor="middle" x="350" y="866" font-size="10">(OCR1A written BEFORE arming: no zero-cross between the two lines can</text>
+  <text class="t" text-anchor="middle" x="360" y="880" font-size="10">fire a stale hot value. setFiring clamps into [maxPower..minPower] [v4-17])</text>
+  <line class="e" x1="360" y1="880" x2="360" y2="896" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="190" y="898" width="340" height="40"/>
+  <text class="t" text-anchor="middle" x="360" y="916" font-size="11">[START] per-pass firing trace &#8212; only when DEBUG_TRACE 1 [v4-16]</text>
+  <text class="t" text-anchor="middle" x="360" y="932" font-size="10">(40 passes after each restart: out, OCR1A, soft, sf, coast, fb, cnt, win)</text>
+  <line class="e" x1="360" y1="938" x2="360" y2="954" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="250" y="956" width="220" height="32" rx="16"/>
+  <text class="t" text-anchor="middle" x="360" y="976" font-size="12">&#8594; continue on Sheet 4</text>
+  <text class="t" text-anchor="middle" x="397" y="1020" font-size="11" font-style="italic">(all side branches rejoin the main path below)</text>
+</svg>
+</div>
+<div class="page">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <style>
+    .f{fill:#fff;stroke:#000;stroke-width:1.5}
+    .t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+    .e{stroke:#000;stroke-width:1.5;fill:none}
+    .lab{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:11px;font-style:italic}
+  </style>
+  <rect x="0" y="0" width="794" height="1123" fill="#fff"/>
+
+  <text class="t" text-anchor="middle" x="397" y="30" font-size="16" font-weight="bold">Test sequence &#183; RPM/plots &#183; sampling (Sheet 4/4, v4)</text>
+
+  <rect class="f" x="200" y="50" width="300" height="36" rx="16"/>
+  <text class="t" text-anchor="middle" x="350" y="66" font-size="12" font-weight="bold">testSequenceStep()</text>
+  <text class="t" text-anchor="middle" x="350" y="81" font-size="10">(runs every pass &#8212; also while idle, so a test can start from rest)</text>
+  <line class="e" x1="350" y1="86" x2="350" y2="96" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="350,98 480,126 350,154 220,126"/>
+  <text class="t" text-anchor="middle" x="350" y="130" font-size="12">testRunEnabled?</text>
+  <line class="e" x1="480" y1="126" x2="538" y2="126" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="119">no</text>
+  <rect class="f" x="540" y="104" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="122" font-size="12">return</text>
+  <text class="t" text-anchor="middle" x="657" y="138" font-size="11">(do nothing)</text>
+  <line class="e" x1="350" y1="154" x2="350" y2="168" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="164">yes</text>
+
+  <polygon class="f" points="350,170 480,198 350,226 220,198"/>
+  <text class="t" text-anchor="middle" x="350" y="202" font-size="11">gate 2: interval2 ms since last step?</text>
+  <line class="e" x1="480" y1="198" x2="538" y2="198" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="191">fail</text>
+  <rect class="f" x="540" y="176" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="194" font-size="12">return</text>
+  <text class="t" text-anchor="middle" x="657" y="210" font-size="11">(retry next pass)</text>
+  <line class="e" x1="350" y1="226" x2="350" y2="240" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="236">pass</text>
+
+  <polygon class="f" points="350,242 480,270 350,298 220,270"/>
+  <text class="t" text-anchor="middle" x="350" y="274" font-size="11">gate 3: atSetPoint(5) settled?</text>
+  <line class="e" x1="480" y1="270" x2="538" y2="270" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="263">fail</text>
+  <rect class="f" x="540" y="240" width="234" height="60"/>
+  <text class="t" text-anchor="middle" x="657" y="260" font-size="12">return &#183; settled = false</text>
+  <text class="t" text-anchor="middle" x="657" y="276" font-size="10">(dwell restarts at the</text>
+  <text class="t" text-anchor="middle" x="657" y="290" font-size="10">next settle)</text>
+  <line class="e" x1="350" y1="298" x2="350" y2="302" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="301">pass</text>
+
+  <rect class="f" x="190" y="304" width="320" height="40"/>
+  <text class="t" text-anchor="middle" x="350" y="322" font-size="11">first settled pass: settled = true &#183; hold = millis()</text>
+  <text class="t" text-anchor="middle" x="350" y="338" font-size="10">(dwell timer starts at the moment of settling)</text>
+  <line class="e" x1="350" y1="344" x2="350" y2="360" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="350,362 480,392 350,422 220,392"/>
+  <text class="t" text-anchor="middle" x="350" y="396" font-size="11">gate 4: &#8805; 3000 ms since settle?</text>
+  <line class="e" x1="480" y1="392" x2="538" y2="392" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="385">fail</text>
+  <rect class="f" x="540" y="370" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="388" font-size="12">return</text>
+  <text class="t" text-anchor="middle" x="657" y="404" font-size="11">(keep dwelling)</text>
+  <line class="e" x1="350" y1="422" x2="350" y2="436" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="432">pass</text>
+
+  <rect class="f" x="190" y="438" width="320" height="52"/>
+  <text class="t" text-anchor="middle" x="350" y="458" font-size="11">all gates passed &#8212; step:</text>
+  <text class="t" text-anchor="middle" x="350" y="476" font-size="11">last2 = hold = millis() &#183; settled = false</text>
+  <line class="e" x1="350" y1="490" x2="350" y2="506" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="350,508 470,538 350,568 230,538"/>
+  <text class="t" text-anchor="middle" x="350" y="543" font-size="12">decrease == 0?</text>
+  <polyline class="e" points="350,568 350,581 220,581 220,591" marker-end="url(#arrow)"/>
+  <text class="lab" x="358" y="563">yes (rising)</text>
+  <rect class="f" x="60" y="593" width="320" height="60"/>
+  <text class="t" text-anchor="middle" x="220" y="615" font-size="11">RISING: setpoint &lt; 60 &#8594; setpoint += 10</text>
+  <text class="t" text-anchor="middle" x="220" y="631" font-size="11">interval2 = 5000</text>
+  <text class="t" text-anchor="middle" x="220" y="645" font-size="10">at 60: decrease = 1 &#183; interval2 = 7000</text>
+  <polyline class="e" points="470,538 574,538 574,591" marker-end="url(#arrow)"/>
+  <text class="lab" x="480" y="531">no (falling)</text>
+  <rect class="f" x="414" y="593" width="320" height="60"/>
+  <text class="t" text-anchor="middle" x="574" y="615" font-size="11">FALLING: setpoint &gt; 20 &#8594; setpoint &#8722;= 10</text>
+  <text class="t" text-anchor="middle" x="574" y="631" font-size="11">interval2 = 7000 (coasts slower)</text>
+  <text class="t" text-anchor="middle" x="574" y="645" font-size="10">at 20: decrease = 0 &#183; interval2 = 5000</text>
+
+  <polyline class="e" points="220,653 220,684" marker-end="url(#arrow)"/>
+  <polyline class="e" points="574,653 574,704 512,704" marker-end="url(#arrow)"/>
+
+  <rect class="f" x="190" y="686" width="320" height="40"/>
+  <text class="t" text-anchor="middle" x="350" y="703" font-size="11">rpm(): placeholder only &#8212; it no longer latches the counter</text>
+  <text class="t" text-anchor="middle" x="350" y="719" font-size="10">(latching moved into sampleAndFix()'s window close, see below)</text>
+  <line class="e" x1="350" y1="726" x2="350" y2="740" marker-end="url(#arrow)"/>
+
+  <polygon class="f" points="350,742 480,772 350,802 220,772"/>
+  <text class="t" text-anchor="middle" x="350" y="768" font-size="10">running AND</text>
+  <text class="t" text-anchor="middle" x="350" y="780" font-size="10">&#8805; 50 ms since last plot?</text>
+  <line class="e" x1="480" y1="772" x2="538" y2="772" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="765">yes</text>
+  <rect class="f" x="540" y="740" width="234" height="62"/>
+  <text class="t" text-anchor="middle" x="657" y="760" font-size="11">rpmcalc &#183; sampleGainPins</text>
+  <text class="t" text-anchor="middle" x="657" y="776" font-size="11">plot()</text>
+  <text class="t" text-anchor="middle" x="657" y="794" font-size="10">(NO gain reset here any more [v4-4])</text>
+  <line class="e" x1="350" y1="802" x2="350" y2="816" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="812">no</text>
+
+  <polygon class="f" points="350,818 480,848 350,878 220,848"/>
+  <text class="t" text-anchor="middle" x="350" y="844" font-size="10">idle AND</text>
+  <text class="t" text-anchor="middle" x="350" y="856" font-size="10">&#8805; 1000 ms since last plot?</text>
+  <line class="e" x1="480" y1="848" x2="538" y2="848" marker-end="url(#arrow)"/>
+  <text class="lab" x="500" y="841">yes</text>
+  <rect class="f" x="540" y="826" width="234" height="44"/>
+  <text class="t" text-anchor="middle" x="657" y="844" font-size="11">sampleGainPins</text>
+  <text class="t" text-anchor="middle" x="657" y="860" font-size="11">rpmcalc &#183; plot()</text>
+  <line class="e" x1="350" y1="878" x2="350" y2="890" marker-end="url(#arrow)"/>
+  <text class="lab" x="360" y="888">no</text>
+
+  <rect class="f" x="100" y="892" width="600" height="150"/>
+  <text class="t" text-anchor="middle" x="400" y="912" font-size="12" font-weight="bold">sampleAndFix() &#8212; window opens on its OWN clock [FIXED 21-11]</text>
+  <text class="t" text-anchor="middle" x="400" y="930" font-size="10">windowStart = millis() (NOT pass-start: a long serial print earlier in the pass</text>
+  <text class="t" text-anchor="middle" x="400" y="944" font-size="10">used to push millis() past the 60 ms deadline before the first check &#8594; window</text>
+  <text class="t" text-anchor="middle" x="400" y="958" font-size="10">never ran, win = 1, feedback frozen, RPM inflated 60x &#8212; proven by the 21-11 trace)</text>
+  <text class="t" text-anchor="middle" x="400" y="976" font-size="10">counter = 0 at window open (atomic) &#183; while 60 ms: avg setpoint pot (skipped in test</text>
+  <text class="t" text-anchor="middle" x="400" y="990" font-size="10">mode), low-pass feedback (w = 0.7) from atomic snapshot cntNow [v4-1], mapSetpoint()</text>
+  <text class="t" text-anchor="middle" x="400" y="1008" font-size="10">at close: rpmcount = counter (atomic latch) &#183; windowMs = elapsed (&#8805; 1 guard),</text>
+  <text class="t" text-anchor="middle" x="400" y="1022" font-size="10">consumed NEXT pass by rpmcalc() &#8212; pulses during pass-tail prints are discarded</text>
+  <text class="t" text-anchor="middle" x="400" y="1036" font-size="10">setpointSeen = true on the first pot read (feeds the power-on latch on Sheet 2)</text>
+
+  <line class="e" x1="400" y1="1042" x2="400" y2="1058" marker-end="url(#arrow)"/>
+  <rect class="f" x="290" y="1060" width="200" height="32" rx="16"/>
+  <text class="t" text-anchor="middle" x="390" y="1080" font-size="13">next loop pass</text>
+
+  <text class="t" text-anchor="middle" x="397" y="1110" font-size="11" font-style="italic">(one pass &#8776; 60 ms window + overhead &#183; Serial at 57600 [v4-19]: a plot line ~5 ms)</text>
+</svg>
+</div>
+</body>
+</html>
